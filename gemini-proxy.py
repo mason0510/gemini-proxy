@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Gemini API 代理服务 - SSE流式响应修复版
+Gemini API 代理服务 - 管理接口版
 作者: Mason
-日期: 2025-12-10
-版本: v2.2
-修复: Flask 3.x SSE流式响应
+日期: 2025-12-11
+版本: v2.3
+新增: 供应商管理接口 (/admin/providers, /admin/switch)
 """
-from flask import Flask, request, Response
+from flask import Flask, request, Response, jsonify
 import requests
 import os
 import sys
@@ -110,12 +110,94 @@ def health_check():
         "provider": CURRENT_PROVIDER,
         "base_url": UPSTREAM_BASE,
         "port": PORT,
-        "version": "v2.2"
+        "version": "v2.3"
+    }
+
+@app.route('/admin/providers', methods=['GET'])
+def list_providers():
+    """列出所有可用的供应商"""
+    return {
+        "current_provider": CURRENT_PROVIDER,
+        "providers": [
+            {
+                "name": "yunwu",
+                "base_url": PROVIDERS['yunwu']['base_url'],
+                "configured": bool(PROVIDERS['yunwu']['api_key']),
+                "active": CURRENT_PROVIDER == 'yunwu'
+            },
+            {
+                "name": "nexusai",
+                "base_url": PROVIDERS['nexusai']['base_url'],
+                "configured": bool(PROVIDERS['nexusai']['api_key']),
+                "active": CURRENT_PROVIDER == 'nexusai'
+            },
+            {
+                "name": "packy",
+                "base_url": PROVIDERS['packy']['base_url'],
+                "configured": bool(PROVIDERS['packy']['api_key']),
+                "active": CURRENT_PROVIDER == 'packy'
+            },
+            {
+                "name": "custom",
+                "base_url": PROVIDERS['custom']['base_url'],
+                "configured": bool(PROVIDERS['custom']['api_key']),
+                "active": CURRENT_PROVIDER == 'custom'
+            }
+        ]
+    }
+
+@app.route('/admin/switch', methods=['POST'])
+def switch_provider():
+    """切换供应商"""
+    data = request.get_json()
+    if not data or 'provider' not in data:
+        return {"error": "Missing 'provider' in request body"}, 400
+
+    new_provider = data['provider'].lower()
+
+    if new_provider not in PROVIDERS:
+        return {"error": f"Unknown provider: {new_provider}"}, 400
+
+    # 检查供应商是否配置完整
+    if not PROVIDERS[new_provider]['base_url'] or not PROVIDERS[new_provider]['api_key']:
+        return {"error": f"Provider '{new_provider}' is not configured"}, 400
+
+    # 更新.env文件
+    env_file = Path(__file__).parent / '.env'
+    if not env_file.exists():
+        return {"error": ".env file not found"}, 500
+
+    # 读取.env内容
+    with open(env_file, 'r') as f:
+        lines = f.readlines()
+
+    # 更新PROVIDER行
+    updated = False
+    for i, line in enumerate(lines):
+        if line.strip().startswith('PROVIDER='):
+            lines[i] = f'PROVIDER={new_provider}\n'
+            updated = True
+            break
+
+    if not updated:
+        return {"error": "PROVIDER not found in .env file"}, 500
+
+    # 写回.env文件
+    with open(env_file, 'w') as f:
+        f.writelines(lines)
+
+    return {
+        "success": True,
+        "message": f"Provider switched to '{new_provider}'. Please restart the service to apply changes.",
+        "old_provider": CURRENT_PROVIDER,
+        "new_provider": new_provider,
+        "restart_command": "systemctl restart gemini-proxy"
     }
 
 if __name__ == '__main__':
-    print(f"🚀 Gemini Proxy Server v2.2")
+    print(f"🚀 Gemini Proxy Server v2.3")
     print(f"📡 供应商: {CURRENT_PROVIDER}")
     print(f"📡 上游: {UPSTREAM_BASE}")
     print(f"🔧 端口: {PORT}")
+    print(f"🔧 管理接口: /admin/providers (GET), /admin/switch (POST)")
     app.run(host='0.0.0.0', port=PORT, debug=False, threaded=True)

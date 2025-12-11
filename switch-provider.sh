@@ -20,13 +20,15 @@ if [ -z "$PROVIDER" ]; then
   echo "用法: $0 <provider>"
   echo ""
   echo "可用供应商:"
-  echo "  - yunwu     (默认，稳定可靠)"
-  echo "  - nexusai   (支持gemini-3-pro-preview)"
-  echo "  - packy     (详细元数据，含思考token)"
+  echo "  - yunwu              (默认，稳定可靠)"
+  echo "  - nexusai            (支持gemini-3-pro-preview)"
+  echo "  - packy              (详细元数据，含思考token)"
+  echo "  - packy-gemini-cli   (为gemini-cli优化)"
   echo ""
   echo "示例:"
   echo "  $0 nexusai"
   echo "  $0 packy"
+  echo "  $0 packy-gemini-cli"
   exit 1
 fi
 

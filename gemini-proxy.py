@@ -40,6 +40,10 @@ PROVIDERS = {
         'base_url': os.getenv('PACKY_BASE_URL', 'https://www.packyapi.com'),
         'api_key': os.getenv('PACKY_API_KEY', '')
     },
+    'packy-gemini-cli': {
+        'base_url': os.getenv('PACKY_GEMINI_CLI_BASE_URL', 'https://www.packyapi.com'),
+        'api_key': os.getenv('PACKY_GEMINI_CLI_API_KEY', '')
+    },
     'custom': {
         'base_url': os.getenv('CUSTOM_BASE_URL', ''),
         'api_key': os.getenv('CUSTOM_API_KEY', '')
@@ -136,6 +140,13 @@ def list_providers():
                 "base_url": PROVIDERS['packy']['base_url'],
                 "configured": bool(PROVIDERS['packy']['api_key']),
                 "active": CURRENT_PROVIDER == 'packy'
+            },
+            {
+                "name": "packy-gemini-cli",
+                "base_url": PROVIDERS['packy-gemini-cli']['base_url'],
+                "configured": bool(PROVIDERS['packy-gemini-cli']['api_key']),
+                "active": CURRENT_PROVIDER == 'packy-gemini-cli',
+                "description": "Packy optimized for gemini-cli"
             },
             {
                 "name": "custom",

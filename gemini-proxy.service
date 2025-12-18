@@ -1,0 +1,21 @@
+[Unit]
+Description=Gemini Proxy Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/path/to/gemini-proxy
+ExecStart=/usr/bin/python3 /path/to/gemini-proxy/gemini-proxy.py
+Restart=always
+RestartSec=10
+
+# Environment
+Environment="PYTHONUNBUFFERED=1"
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

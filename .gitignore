@@ -3,6 +3,9 @@
 .env.local
 .env.*.local
 
+# Private documentation (contains API keys and server info)
+docs/private/
+
 # Python
 __pycache__/
 *.py[cod]

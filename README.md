@@ -1,287 +1,282 @@
-# Gemini Proxy 供应商切换指南
+# Gemini Proxy
 
-**版本**: v2.0
-**日期**: 2025-12-10
-**特性**: 支持.env配置多供应商，生产级部署
+<div align="center">
 
----
+**A flexible proxy server for Google Gemini API with multi-provider support**
 
-## 🎯 快速切换供应商
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Flask](https://img.shields.io/badge/Flask-3.0+-lightgrey.svg)](https://flask.palletsprojects.com/)
 
-### 方式1: 修改.env文件（推荐）
+[Features](#-features) •
+[Quick Start](#-quick-start) •
+[Usage](#-usage) •
+[API](#-api-endpoints) •
+[Contributing](#-contributing)
 
-```bash
-# 1. SSH到服务器
-ssh root@82.29.54.80
-
-# 2. 编辑配置文件
-cd /root/02-production/gemini-proxy
-vim .env
-
-# 3. 修改 PROVIDER 行
-PROVIDER=nexusai    # 切换到NexusAI
-# 或
-PROVIDER=yunwu      # 切换到YunWu.ai
-# 或
-PROVIDER=custom     # 使用自定义供应商
-
-# 4. 重启服务
-systemctl restart gemini-proxy
-
-# 5. 验证
-curl https://gemini3.aihang365.com/health
-```
+</div>
 
 ---
 
-## 📋 可用供应商
+## 🎯 What is Gemini Proxy?
 
-| 供应商 | PROVIDER值 | 配置项 | 状态 |
-|--------|-----------|--------|------|
-| **YunWu.ai** | `yunwu` | YUNWU_BASE_URL<br>YUNWU_API_KEY | ✅ 已配置 |
-| **NexusAI** | `nexusai` | NEXUSAI_BASE_URL<br>NEXUSAI_API_KEY | ✅ 已配置 |
-| **自定义** | `custom` | CUSTOM_BASE_URL<br>CUSTOM_API_KEY | ⚠️ 需配置 |
+Gemini Proxy is a lightweight API gateway that allows you to:
 
----
+- **Switch between multiple Gemini API providers** without changing your client code
+- **Centralized API key management** - configure once, use everywhere
+- **High availability** - auto-failover between providers
+- **Cost optimization** - easily switch to cheaper providers
 
-## 🔧 添加新供应商
+## ✨ Features
 
-### 步骤1: 编辑.env文件
+- 🔄 **Multi-Provider Support** - Seamlessly switch between different Gemini API providers
+- 🚀 **Zero Client Changes** - Your apps/tools keep working with the same endpoint
+- 🎛️ **Admin API** - Switch providers via HTTP API (no server SSH needed)
+- 📊 **Health Monitoring** - Built-in health check endpoint
+- 🔧 **Easy Configuration** - Simple `.env` file configuration
+- 🛡️ **Production Ready** - Includes systemd service file and deployment scripts
 
-```bash
-ssh root@82.29.54.80
-vim /root/02-production/gemini-proxy/.env
-```
+## 🚀 Quick Start
 
-添加或修改自定义供应商配置：
+### Prerequisites
 
-```bash
-# ==================== 自定义供应商 ====================
-CUSTOM_BASE_URL=https://your-provider.com
-CUSTOM_API_KEY=your-api-key-here
-```
+- Python 3.8+
+- pip
 
-### 步骤2: 切换到自定义供应商
+### Installation
 
 ```bash
-# 修改PROVIDER行
-PROVIDER=custom
+# Clone the repository
+git clone https://github.com/yourusername/gemini-proxy.git
+cd gemini-proxy
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Copy example config
+cp .env.example .env
+
+# Edit .env and add your API keys
+nano .env
 ```
 
-### 步骤3: 重启服务
+### Configuration
+
+Edit `.env` file:
 
 ```bash
-systemctl restart gemini-proxy
-```
+# ==================== Service Configuration ====================
+PORT=4000
+LOG_LEVEL=info
 
----
+# ==================== Provider Selection ====================
+# Options: yunwu | nexusai | packy | packy-gemini-cli | custom
+PROVIDER=yunwu
 
-## ✅ 验证切换是否成功
+# ==================== Provider API Keys ====================
+# Add your API keys for each provider you want to use
 
-### 1. 查看健康检查
-
-```bash
-curl https://gemini3.aihang365.com/health | jq '.'
-```
-
-输出示例：
-```json
-{
-  "status": "ok",
-  "provider": "yunwu",        # 当前供应商
-  "base_url": "https://yunwu.ai",
-  "port": 4000
-}
-```
-
-### 2. 测试API调用
-
-```bash
-# 本地测试
-gemini3 "100+200"
-
-# 或直接curl测试
-curl -s "https://gemini3.aihang365.com/v1beta/models/gemini-2.5-flash:generateContent" \
-  -H "x-goog-api-key: test" \
-  -H "Content-Type: application/json" \
-  -d '{"contents":[{"parts":[{"text":"测试"}]}]}'
-```
-
-### 3. 查看服务日志
-
-```bash
-journalctl -u gemini-proxy -f
-```
-
----
-
-## 📊 .env 配置文件完整说明
-
-```bash
-# ==================== 服务配置 ====================
-PORT=4000                    # 服务端口（默认4000）
-LOG_LEVEL=info              # 日志级别: info | debug
-
-# ==================== 供应商选择 ====================
-PROVIDER=yunwu              # 当前使用的供应商
-
-# ==================== YunWu.ai 配置 ====================
+# YunWu.ai
 YUNWU_BASE_URL=https://yunwu.ai
-YUNWU_API_KEY=sk-CpgM5ocN...
+YUNWU_API_KEY=your-yunwu-api-key-here
 
-# ==================== NexusAI 配置 ====================
+# NexusAI
 NEXUSAI_BASE_URL=https://nexusai.aihang365.com
-NEXUSAI_API_KEY=sk-dG2j6wRn...
+NEXUSAI_API_KEY=your-nexusai-api-key-here
 
-# ==================== 自定义供应商 ====================
+# Packy
+PACKY_BASE_URL=https://www.packyapi.com
+PACKY_API_KEY=your-packy-api-key-here
+
+# Packy Gemini CLI (Enterprise)
+PACKY_GEMINI_CLI_BASE_URL=https://www.packyapi.com
+PACKY_GEMINI_CLI_API_KEY=your-packy-enterprise-key-here
+
+# Custom Provider
 CUSTOM_BASE_URL=
 CUSTOM_API_KEY=
 ```
 
----
-
-## 🚀 常见使用场景
-
-### 场景1: 主供应商故障切换
+### Run
 
 ```bash
-# 1. YunWu.ai 故障，切换到NexusAI
-vim /root/02-production/gemini-proxy/.env
-# 修改: PROVIDER=nexusai
+# Start the server
+python3 gemini-proxy.py
 
-# 2. 重启
-systemctl restart gemini-proxy
-
-# 3. 验证
-curl https://gemini3.aihang365.com/health
+# Or use the systemd service (production)
+sudo systemctl start gemini-proxy
 ```
 
-### 场景2: 临时测试新供应商
+## 📖 Usage
+
+### Basic API Call
 
 ```bash
-# 1. 配置自定义供应商
-vim .env
-CUSTOM_BASE_URL=https://new-provider.com
-CUSTOM_API_KEY=test-key
-
-# 2. 切换
-PROVIDER=custom
-
-# 3. 重启测试
-systemctl restart gemini-proxy
-
-# 4. 如果测试失败，快速回滚
-PROVIDER=yunwu
-systemctl restart gemini-proxy
+curl -X POST http://localhost:4000/v1beta/models/gemini-3-pro-preview:generateContent \
+  -H 'x-goog-api-key: any-key' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "contents": [{
+      "parts": [{
+        "text": "Hello, explain quantum computing in simple terms"
+      }]
+    }]
+  }'
 ```
 
-### 场景3: 成本优化切换
+### Health Check
 
 ```bash
-# 根据不同供应商的价格策略，灵活切换
-# 比如: YunWu.ai便宜 → 使用yunwu
-#      NexusAI稳定 → 使用nexusai
+curl http://localhost:4000/health
 ```
 
----
+Response:
+```json
+{
+  "status": "ok",
+  "provider": "yunwu",
+  "base_url": "https://yunwu.ai",
+  "port": 4000,
+  "version": "v2.3"
+}
+```
 
-## ⚠️ 注意事项
-
-1. **修改.env后必须重启服务**
-   ```bash
-   systemctl restart gemini-proxy
-   ```
-
-2. **API Key保密**
-   - .env文件权限: `chmod 600 .env`
-   - 不要提交到Git仓库
-
-3. **健康检查**
-   - 切换后立即检查: `/health` 端点
-   - 确认 `provider` 字段已更新
-
-4. **日志监控**
-   - 切换时查看日志: `journalctl -u gemini-proxy -f`
-   - 确保没有错误信息
-
----
-
-## 🔍 故障排查
-
-### 问题1: 切换后服务无法启动
+### Switch Provider (via Script)
 
 ```bash
-# 查看错误日志
-journalctl -u gemini-proxy -n 50
-
-# 常见原因:
-# - API Key未配置或无效
-# - BASE_URL格式错误
-# - PROVIDER值拼写错误
+./switch-provider.sh nexusai
 ```
 
-### 问题2: API调用失败
+### Switch Provider (via API)
 
 ```bash
-# 1. 检查健康状态
-curl https://gemini3.aihang365.com/health
+# List all providers
+curl http://localhost:4000/admin/providers
 
-# 2. 测试供应商连通性
-curl -I https://yunwu.ai  # 或其他供应商URL
+# Switch to a different provider
+curl -X POST http://localhost:4000/admin/switch \
+  -H 'Content-Type: application/json' \
+  -d '{"provider": "nexusai"}'
 
-# 3. 验证API Key
-# 直接调用供应商API测试
+# Restart service to apply changes
+sudo systemctl restart gemini-proxy
 ```
 
-### 问题3: 配置未生效
+## 🔌 API Endpoints
 
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/health` | GET | Health check and current provider info |
+| `/admin/providers` | GET | List all configured providers |
+| `/admin/switch` | POST | Switch to a different provider |
+| `/v1beta/models/*` | GET/POST | Proxy to Gemini API (native format) |
+
+### Admin API Examples
+
+**List Providers:**
 ```bash
-# 确保重启服务
-systemctl restart gemini-proxy
-
-# 清除systemd缓存
-systemctl daemon-reload
-systemctl restart gemini-proxy
+curl http://localhost:4000/admin/providers | jq '.'
 ```
 
----
+**Switch Provider:**
+```bash
+curl -X POST http://localhost:4000/admin/switch \
+  -H 'Content-Type: application/json' \
+  -d '{"provider": "packy"}'
+```
 
-## 📚 参考架构
+## 🏗️ Architecture
 
 ```
 ┌─────────────────┐
-│   本地客户端     │
-│   gemini3       │
+│  Your App/CLI   │
 └────────┬────────┘
          │ HTTPS
          ↓
-┌─────────────────────────┐
-│  Gemini Proxy Server    │
-│  (82.29.54.80)         │
-│  ┌──────────────────┐  │
-│  │   .env配置       │  │
-│  │  PROVIDER=yunwu  │  │
-│  └──────────────────┘  │
-│         ↓               │
-│  ┌──────────────────┐  │
-│  │  供应商路由       │  │
-│  │  - yunwu         │  │
-│  │  - nexusai       │  │
-│  │  - custom        │  │
-│  └──────────────────┘  │
-└────────┬────────────────┘
-         │
-    根据PROVIDER选择
+┌─────────────────────┐
+│  Gemini Proxy       │
+│  (localhost:4000)   │
+│                     │
+│  ┌──────────────┐  │
+│  │ Provider     │  │
+│  │ Router       │  │
+│  └──────────────┘  │
+└────────┬────────────┘
          │
     ┌────┴─────┬──────────┐
     ↓          ↓          ↓
 ┌────────┐ ┌────────┐ ┌────────┐
-│YunWu.ai│ │NexusAI │ │ Custom │
+│ YunWu  │ │NexusAI │ │ Packy  │
 └────────┘ └────────┘ └────────┘
 ```
 
+## 🛠️ Production Deployment
+
+### Using systemd
+
+1. Copy service file:
+```bash
+sudo cp gemini-proxy.service /etc/systemd/system/
+```
+
+2. Enable and start:
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable gemini-proxy
+sudo systemctl start gemini-proxy
+```
+
+3. Check status:
+```bash
+sudo systemctl status gemini-proxy
+```
+
+### With Reverse Proxy (Nginx/Caddy)
+
+Example Caddy configuration:
+```
+gemini.yourdomain.com {
+    reverse_proxy localhost:4000
+}
+```
+
+## 📝 Configuration Files
+
+- `.env` - Main configuration (gitignored)
+- `.env.example` - Example configuration template
+- `gemini-proxy.service` - systemd service file
+- `switch-provider.sh` - Provider switching script
+- `ADMIN-API.md` - Detailed admin API documentation
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- Built with [Flask](https://flask.palletsprojects.com/)
+- Inspired by the need for flexible API provider management
+- Thanks to all contributors and users
+
+## 📮 Support
+
+If you have any questions or run into issues, please:
+- Open an [Issue](https://github.com/yourusername/gemini-proxy/issues)
+- Check existing issues for solutions
+- Read the [Admin API Documentation](ADMIN-API.md)
+
 ---
 
-**维护者**: Mason
-**部署位置**: /root/02-production/gemini-proxy/
-**文档更新**: 2025-12-10
+<div align="center">
+Made with ❤️ by Mason
+</div>

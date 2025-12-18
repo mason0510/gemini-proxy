@@ -14,6 +14,8 @@
 [API](#-api-endpoints) •
 [Contributing](#-contributing)
 
+English | [简体中文](README_CN.md)
+
 </div>
 
 ---
@@ -47,7 +49,7 @@ Gemini Proxy is a lightweight API gateway that allows you to:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/gemini-proxy.git
+git clone https://github.com/mason0510/gemini-proxy.git
 cd gemini-proxy
 
 # Install dependencies
@@ -271,7 +273,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📮 Support
 
 If you have any questions or run into issues, please:
-- Open an [Issue](https://github.com/yourusername/gemini-proxy/issues)
+- Open an [Issue](https://github.com/mason0510/gemini-proxy/issues)
 - Check existing issues for solutions
 - Read the [Admin API Documentation](ADMIN-API.md)
 

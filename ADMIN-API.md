@@ -20,7 +20,7 @@ curl -X POST https://gemini3.aihang365.com/admin/switch \
   -d '{"provider":"nexusai"}' | jq '.'
 
 # 3. 重启服务使配置生效
-ssh root@82.29.54.80 "systemctl restart gemini-proxy"
+ssh root@your-server "systemctl restart gemini-proxy"
 
 # 4. 验证切换成功
 curl https://gemini3.aihang365.com/health | jq '.provider'
@@ -157,7 +157,7 @@ curl -X POST https://gemini3.aihang365.com/admin/switch \
   -d '{"provider":"nexusai"}'
 
 # 2. SSH重启服务
-ssh root@82.29.54.80 "systemctl restart gemini-proxy"
+ssh root@your-server "systemctl restart gemini-proxy"
 
 # 3. 验证
 curl https://gemini3.aihang365.com/health | jq '.provider'
@@ -193,7 +193,7 @@ if echo "$response" | jq -e '.success' > /dev/null; then
   echo "✅ Provider switched successfully!"
   echo "🔧 Restarting service..."
 
-  ssh root@82.29.54.80 "systemctl restart gemini-proxy"
+  ssh root@your-server "systemctl restart gemini-proxy"
   sleep 2
 
   echo "✅ Service restarted"
@@ -288,7 +288,7 @@ curl -X POST https://gemini3.aihang365.com/admin/switch \
   -H 'Content-Type: application/json' \
   -d '{"provider":"nexusai"}'
 
-ssh root@82.29.54.80 "systemctl restart gemini-proxy"
+ssh root@your-server "systemctl restart gemini-proxy"
 ```
 
 ### 场景2: 成本优化切换
@@ -299,7 +299,7 @@ curl -X POST https://gemini3.aihang365.com/admin/switch \
   -H 'Content-Type: application/json' \
   -d '{"provider":"packy"}'
 
-ssh root@82.29.54.80 "systemctl restart gemini-proxy"
+ssh root@your-server "systemctl restart gemini-proxy"
 ```
 
 ### 场景3: 功能测试不同供应商

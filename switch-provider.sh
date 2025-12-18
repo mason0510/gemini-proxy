@@ -5,7 +5,7 @@
 
 PROVIDER=$1
 API_URL="https://gemini3.aihang365.com"
-SERVER="root@82.29.54.80"
+SERVER="root@your-server"  # Replace with your server SSH address
 
 # 颜色定义
 GREEN='\033[0;32m'
